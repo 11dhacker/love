@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Masterpiece Final | Rohit Yadav</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { height: 100vh; background: #000; overflow: hidden; color: white; display: flex; align-items: center; justify-content: center; perspective: 1000px; }
+
+        /* CYBER GRID */
+        .grid { position: fixed; inset: 0; background-image: linear-gradient(rgba(0, 219, 222, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 219, 222, 0.1) 1px, transparent 1px); background-size: 40px 40px; transform: rotateX(60deg); transform-origin: top; animation: gridMove 4s linear infinite; z-index: -2; }
+        @keyframes gridMove { from { background-position: 0 0; } to { background-position: 0 40px; } }
+
+        /* FINGERPRINT LOCK */
+        #lockScreen { position: fixed; inset: 0; background: black; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.8s; }
+        .fingerprint-box { width: 90px; height: 90px; border: 3px solid #ff0080; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 45px; cursor: pointer; box-shadow: 0 0 25px #ff0080; position: relative; }
+        .scan-line { position: absolute; width: 100%; height: 4px; background: #00dbde; top: 0; display: none; box-shadow: 0 0 15px #00dbde; animation: scanAnim 1s linear infinite; }
+        @keyframes scanAnim { 0% { top: 0; } 100% { top: 100%; } }
+
+        /* NEON START BUTTON */
+        #magicBtnContainer { display: none; position: fixed; z-index: 9000; text-align: center; }
+        #startMagicBtn { padding: 18px 50px; font-size: 22px; background: transparent; color: #ffea00; border: 2px solid #ffea00; border-radius: 50px; cursor: pointer; font-weight: bold; box-shadow: 0 0 20px #ffea00; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* CLOUDS (TOP LAYER) */
+        .cloud { position: fixed; top: 20px; width: 180px; height: 50px; background: rgba(255, 255, 255, 0.25); border-radius: 100px; filter: blur(20px); z-index: 8000; pointer-events: none; }
+
+        /* GULAB KI PATTI (TOP LAYER) */
+        .petal { position: absolute; width: 15px; height: 15px; background: #ff4d6d; border-radius: 100% 0 100% 0; z-index: 9000; pointer-events: none; animation: flowUp 6s linear forwards; box-shadow: 0 0 5px #ff4d6d; }
+        @keyframes flowUp { 
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* FLYERS (2X FAST) */
+        .flyer { position: fixed; font-size: 35px; z-index: 7000; pointer-events: none; }
+
+        /* MOUSE TRAIL STARS */
+        .mouse-star { position: fixed; width: 8px; height: 8px; background: #8bec0b; border-radius: 50%; pointer-events: none; z-index: 9999; animation: starFade 0.8s ease-out forwards; box-shadow: 0 0 12px #00dbde; }
+        @keyframes starFade { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(4); opacity: 0; } }
+
+        /* CHARACTERS & UI */
+        .main-ui { display: none; text-align: center; width: 100%; z-index: 5000; }
+        #shayari { font-size: 28px; font-weight: 700; background: linear-gradient(90deg, #ff0080, #ffea00, #10c43d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; min-height: 120px; padding: 0 20px; text-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        .char { position: fixed; bottom: 60px; font-size: 85px; transition: 3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 4000; opacity: 1; }
+        #boy { left: -150px; } #girl { right: -150px; }
+        #ring { position: fixed; left: 50%; bottom: 170px; transform: translateX(-50%) scale(0); font-size: 70px; transition: 1s; z-index: 4500; filter: drop-shadow(0 0 20px gold); }
+
+        .watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg); font-size: 3.5rem; color: rgba(255, 255, 255, 0.06); pointer-events: none; z-index: 0; text-align: center; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <div class="grid"></div>
+    
+    <div id="lockScreen">
+        <div class="fingerprint-box" id="fingerBtn"><div class="scan-line" id="sLine"></div>☝️</div>
+        <p style="margin-top:20px; color:#ff0080; font-weight:bold; letter-spacing:3px;">SCAN TO UNLOCK</p>
+    </div>
+
+    <div id="magicBtnContainer">
+        <button id="startMagicBtn">Start The Magic ✨</button>
+    </div>
+
+    <div class="watermark">DEVELOPED BY ROHIT YADAV<br>9837146124</div>
+    <audio id="music" loop src="music.mp3"></audio>
+
+    <div class="main-ui" id="mainUI">
+        <div id="shayari"></div>
+        <div id="boy" class="char">🤵</div>
+        <div id="girl" class="char">👰</div>
+        <div id="ring">💍</div>
+    </div>
+
+    <script>
+        const fingerBtn = document.getElementById('fingerBtn');
+        const sLine = document.getElementById('sLine');
+        const lockScreen = document.getElementById('lockScreen');
+        const magicBtnContainer = document.getElementById('magicBtnContainer');
+        const mainUI = document.getElementById('mainUI');
+        const boy = document.getElementById('boy');
+        const girl = document.getElementById('girl');
+        const ring = document.getElementById('ring');
+        const music = document.getElementById('music');
+        const shayari = document.getElementById('shayari');
+
+        // --- MOUSE TRAIL ---
+        function createTrail(e) {
+            const s = document.createElement('div');
+            s.className = 'mouse-star';
+            const x = (e.clientX || (e.touches && e.touches[0].clientX));
+            const y = (e.clientY || (e.touches && e.touches[0].clientY));
+            if(x && y) {
+                s.style.left = x + 'px'; s.style.top = y + 'px';
+                document.body.appendChild(s);
+                setTimeout(() => s.remove(), 800);
+            }
+        }
+        window.addEventListener('mousemove', createTrail);
+        window.addEventListener('touchmove', createTrail);
+
+        // --- STEP 1: UNLOCK ---
+        const startScan = (e) => { e.preventDefault(); sLine.style.display='block'; setTimeout(unlock, 1300); };
+        fingerBtn.addEventListener('mousedown', startScan);
+        fingerBtn.addEventListener('touchstart', startScan);
+
+        function unlock() {
+            lockScreen.style.opacity = '0';
+            setTimeout(() => { lockScreen.style.display='none'; magicBtnContainer.style.display='block'; }, 800);
+        }
+
+        // --- STEP 2: START ---
+        document.getElementById('startMagicBtn').onclick = () => {
+            magicBtnContainer.style.display = 'none';
+            mainUI.style.display = 'block';
+            music.play().catch(()=>{});
+            startSupremeMagic();
+        };
+
+        function startSupremeMagic() {
+            typeLoop();
+            setInterval(spawnCloud, 2000);
+            setInterval(spawnFlyer, 3500);
+            setInterval(createRosePetal, 150);
+
+            boy.style.left = "calc(50% - 80px)";
+            girl.style.right = "calc(50% - 80px)";
+
+            setTimeout(() => {
+                ring.style.transform = "translateX(-50%) scale(1.6)";
+                for(let i=0; i<40; i++) spawnHeartBlast();
+
+                setTimeout(() => {
+                    boy.style.opacity='0'; girl.style.opacity='0'; ring.style.opacity='0';
+                }, 3000);
+            }, 3500);
+        }
+
+        function createRosePetal() {
+            const p = document.createElement('div'); p.className='petal';
+            p.style.left = Math.random()*100 + 'vw';
+            p.style.backgroundColor = `hsl(${Math.random()*20 + 340}, 100%, 50%)`;
+            document.body.appendChild(p); setTimeout(()=>p.remove(), 6000);
+        }
+
+        function spawnCloud() {
+            const c = document.createElement('div'); c.className='cloud';
+            c.style.left = '-300px'; c.style.top = Math.random()*120 + 'px';
+            document.body.appendChild(c);
+            c.animate([{left: '-300px'}, {left: '110vw'}], {duration: 10000});
+            setTimeout(()=>c.remove(), 10500);
+        }
+
+        function spawnFlyer() {
+            const f = document.createElement('div'); f.className='flyer';
+            f.innerHTML = Math.random() > 0.5 ? '✈️' : '🕊️';
+            f.style.left = '-100px'; f.style.top = (150 + Math.random()*150) + 'px';
+            document.body.appendChild(f);
+            f.animate([{left: '-100px'}, {left: '110vw'}], {duration: 5000});
+            setTimeout(()=>f.remove(), 5100);
+        }
+
+        function spawnHeartBlast() {
+            const h = document.createElement('div'); h.innerHTML='❤️';
+            h.style.position='fixed'; h.style.left='50%'; h.style.bottom='180px';
+            const a = Math.random()*Math.PI*2, d = Math.random()*350;
+            document.body.appendChild(h);
+            h.animate([{opacity:1}, {transform:`translate(${Math.cos(a)*d}px,-${Math.sin(a)*d}px) scale(2.5)`, opacity:0}], 2000).onfinish=()=>h.remove();
+        }
+
+        // --- FULL SHAYARI LIST ---
+        const lines = [
+            "aaj thoda pyar jata du kya...",
+            "tum mere ho sabko bata du kya...",
+            "teri kalai jo pakad lu main...",
+            "haaye meri jan gawa dun kya..",
+            "mera kamara bahut udas hai...",
+            "teri ek tasveer laga dun kya...",
+            "tumhen likane main din chala jayega..",
+            "tumen sochane main rat bita dun kya..",
+            "Zakmi ho gayi needen hamari..",
+            "Khwaon par kisi ne bar kiya...",
+            "jism to salamat h lekin...",
+            "rooh ko kisi ne mar diya..."
+        ];
+
+        let lIdx=0, cIdx=0, del=false;
+        function typeLoop() {
+            let cur = lines[lIdx];
+            shayari.innerText = del ? cur.substring(0, cIdx--) : cur.substring(0, cIdx++);
+            let speed = del ? 12 : 25; 
+            if(!del && cIdx > cur.length) { del=true; setTimeout(typeLoop, 1500); }
+            else if(del && cIdx < 0) { del=false; lIdx=(lIdx+1)%lines.length; setTimeout(typeLoop, 500); }
+            else setTimeout(typeLoop, speed);
+        }
+    </script>
+</body>
+</html>
